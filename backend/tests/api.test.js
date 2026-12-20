@@ -1,0 +1,16 @@
+process.env.NODE_ENV='test';
+jest.mock('../db',()=>({query:jest.fn()}));
+const request=require('supertest'),bcrypt=require('bcryptjs'),jwt=require('jsonwebtoken'),db=require('../db'),app=require('../server');
+const tok=role=>'Bearer '+jwt.sign({id:1,role},'dev-secret-change-me');
+const good={name:'Test Patient',gender:'Male',dob:'1990-01-01',blood_group:'O+',phone:'+92 300 1234567',city:'Lahore'};
+beforeEach(()=>db.query.mockReset());
+test('wrong password gives 401',async()=>{db.query.mockResolvedValue([[{password_hash:bcrypt.hashSync('right',4),role:'admin'}]]);expect((await request(app).post('/api/auth/login').send({email:'a@b.com',password:'bad'})).status).toBe(401);});
+test('unknown user gives 401',async()=>{db.query.mockResolvedValue([[]]);expect((await request(app).post('/api/auth/login').send({email:'x@y.com',password:'p'})).status).toBe(401);});
+test('correct login returns token',async()=>{db.query.mockResolvedValue([[{id:1,name:'A',role:'admin',password_hash:bcrypt.hashSync('right',4)}]]);const r=await request(app).post('/api/auth/login').send({email:'a@b.com',password:'right'});expect(r.status).toBe(200);expect(r.body.token).toBeDefined();});
+test('SQL injection string is rejected',async()=>{expect((await request(app).post('/api/auth/login').send({email:"' OR 1=1 --",password:'x'})).status).toBe(400);expect(db.query).not.toHaveBeenCalled();});
+test('no token gives 401',async()=>{expect((await request(app).get('/api/patients')).status).toBe(401);});
+test('receptionist cannot delete patient (403)',async()=>{expect((await request(app).delete('/api/patients/1').set('Authorization',tok('receptionist'))).status).toBe(403);});
+test('admin can delete patient',async()=>{db.query.mockResolvedValue([{}]);expect((await request(app).delete('/api/patients/1').set('Authorization',tok('admin'))).status).toBe(200);});
+test('invalid phone is rejected',async()=>{expect((await request(app).post('/api/patients').set('Authorization',tok('admin')).send({...good,phone:'abc'})).status).toBe(400);});
+test('double booking gives 409',async()=>{db.query.mockResolvedValueOnce([[{fee:3000}]]).mockResolvedValueOnce([[{x:1}]]);
+  const r=await request(app).post('/api/appointments').set('Authorization',tok('admin')).send({patient_id:1,doctor_id:1,appt_date:'2026-12-25',appt_time:'10:00'});expect(r.status).toBe(409);});

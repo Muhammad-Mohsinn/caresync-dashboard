@@ -1,0 +1,16 @@
+:root{--primary:#0D9488;--primary-dark:#0B2545;--secondary:#6366F1;--bg:#F4F7FA;--ink:#0F172A;--muted:#64748B;--border:#E2E8F0;--danger:#DC2626;--warn:#D97706;--ok:#16A34A}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3,.brand{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+.btn-brand{background:var(--primary);color:#fff;border:0}.btn-brand:hover{background:#0F766E;color:#fff}
+.btn-outline-brand{border:1px solid var(--primary);color:var(--primary);background:#fff}.btn-outline-brand:hover{background:var(--primary);color:#fff}
+.sidebar{position:fixed;top:0;bottom:0;left:0;width:260px;background:var(--primary-dark);color:#fff;z-index:1040;overflow-y:auto;transition:transform .25s;display:flex;flex-direction:column}
+.sidebar .label{font-size:.7rem;letter-spacing:.08em;color:#7C93B5;padding:1rem 1.25rem .4rem}
+.sidebar a,.sidebar button.link{color:#C8D6EA;text-decoration:none;background:none;border:0;width:100%;text-align:left;padding:.65rem 1.25rem;display:flex;gap:.7rem;align-items:center}
+.sidebar a.active,.sidebar a:hover,.sidebar button.link:hover{background:rgba(255,255,255,.08);color:#fff;border-left:3px solid var(--primary)}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:.75rem 1.5rem;position:sticky;top:0;z-index:1020}
+.content{padding:1.5rem}.panel{background:#fff;border:1px solid var(--border);border-radius:12px}
+.kpi-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff}
+.avatar{width:84px;height:84px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:600;margin:0 auto;border:4px solid #fff;box-shadow:0 0 0 1px var(--border)}
+.backdrop-m{display:none}
+@media(min-width:992px){.main{margin-left:260px}.menu-btn{display:none}}
+@media(max-width:991.98px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.backdrop-m.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1030}.content{padding:1rem}}

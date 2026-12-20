@@ -1,0 +1,7 @@
+CREATE DATABASE IF NOT EXISTS caresync CHARACTER SET utf8mb4;
+USE caresync;
+CREATE TABLE IF NOT EXISTS users(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(40) NOT NULL,email VARCHAR(80) NOT NULL UNIQUE,password_hash VARCHAR(100) NOT NULL,role ENUM('admin','receptionist') NOT NULL DEFAULT 'receptionist');
+CREATE TABLE IF NOT EXISTS departments(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(40) NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS doctors(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(40) NOT NULL,department_id INT NOT NULL,phone VARCHAR(20),fee INT NOT NULL CHECK(fee>=0),available_days VARCHAR(40),FOREIGN KEY(department_id) REFERENCES departments(id));
+CREATE TABLE IF NOT EXISTS patients(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(40) NOT NULL,gender ENUM('Male','Female','Other') NOT NULL,dob DATE NOT NULL,blood_group ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') NOT NULL,phone VARCHAR(20) NOT NULL,email VARCHAR(80),city VARCHAR(30) NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX(name),INDEX(city));
+CREATE TABLE IF NOT EXISTS appointments(id INT AUTO_INCREMENT PRIMARY KEY,patient_id INT NOT NULL,doctor_id INT NOT NULL,appt_date DATE NOT NULL,appt_time TIME NOT NULL,reason VARCHAR(100),status ENUM('scheduled','completed','cancelled') NOT NULL DEFAULT 'scheduled',fee INT NOT NULL,FOREIGN KEY(patient_id) REFERENCES patients(id) ON DELETE CASCADE,FOREIGN KEY(doctor_id) REFERENCES doctors(id),INDEX(appt_date),INDEX(doctor_id,appt_date,appt_time));
